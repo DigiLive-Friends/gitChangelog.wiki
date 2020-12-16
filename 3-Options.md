@@ -1,84 +1,110 @@
-There quite a lot of options which can be configured to fit the generated changelog to your needs.
-Some of them can be set directly because they're public properties, but other need to be set by using methods.
+There quite a lot of options which can be configured to fit the generated
+changelog to your needs. Some of them can be set directly because they're public
+properties, but others need to be set by using methods.
 
-# Properties
+## GitChangelog Options
 
-Keep in mind the values you set will not be validated. Setting an invalid value can lead to
-unexpected results!
+### Properties
 
-| Name          | Default Value            | Description                                                                                                                                                   |
-| ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| formatTag     | "## {tag} ({date})\n\n"  | A tag will be formatted according to this string.<br>{tag} is replaced by the tags found in the git log.<br>{date} is replaced by the corresponding tag date. |
-| formatHashes  | '({hashes})'             | {hashes} is replaced by the concatenated hashes which belong to a commit subject.                                                                             |
-| formatSubject | "* {subject} {hashes}\n" | A subject will be formatted according to this string.<br>{subject} is replaced by commit subjects.<br>{hashes} is replaced by the formatted hashes.           |
-| baseFile      | null                     | If set to a valid file path, the generated content is prepended to the contents of this file.                                                                 |
-| formatHash    | '{hash}'                 | Each commit hash will be formatted according to this string.<br>{hash} is replaced by the commit hash                                                         |
-| gitPath       | null                     | If set to a valid repository path, the script will fetch commit data from this repository.<br>Leave null to use the current folder.                           |
+Keep in mind the values you set will not be validated. Setting an invalid value
+can lead to unexpected results!
 
-# Setting options by method
+| Name        | Default Value | Description                                                                                                                                                                   |
+| :---------- | :------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| gitPath     | null          | If set to a valid repository path, the script will fetch commit data from this repository.<br>Leave null to use the current folder.                                           |
 
-Options can be set by invoking method `setOptions($name, $value)`.
+### Setting options by method
 
-A single option can be set by passing the name and a value as arguments for this method.
+Below options can be set by invoking
+method [GitChangelog::setOptions($name, $value)](https://github.com/DigiLive/gitChangelog/wiki/4-Public-Methods#setoptionsname-value--null-void)
+.
 
-Alternatively, multiple options can be set in a single call by passing an array as the only argument.
-The array's key-value pairs represent an option name-value pair.
-E.g. `['logHeader' => 'My Changelog', 'noChangesMessage' => 'All the same.']`
+| Name                | Default Value      | Description                                                                                                                                      |
+| :------------------ | :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
+| logHeader           | 'Changelog'        | First string of the generated changelog.                                                                                                         |
+| headTagName         | 'Upcoming changes' | Name of the HEAD revision (Implies unreleased commits).                                                                                          |
+| headTagDate         |  'Undetermined'    | Date of head revision (Implies date of next release).                                                                                            |
+| noChangesMessage    | 'No changes.'      | Message to show when there are no commit titles to list for a tag.                                                                               |
+| addHashes           | true               | True includes commit hashes to the listed titles.                                                                                                |
+| includeMergeCommits | false              | True includes merge commits in the title lists.                                                                                                  |
+| tagOrderBy          | 'creatordate'      | Specify on which field the fetched tags have to be ordered.<br>See the [Git manual](https://git-scm.com/docs/git-for-each-ref) for valid values. |
+| tagOrderDesc        | true               | True to sort the tags in descending order.                                                                                                       |
+| titleOrder          | 'ASC'              | Set to 'ASC' or 'DESC' to sort the titles in resp. ascending/descending order.                                                                   |
 
+### Define a Tag Range
 
-| Name                | Default Value      | Description                                                                                                                                  |
-| ------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| logHeader           | "# Changelog\n\n"  |First string of the generated changelog.                                                                                                      |
-| headSubject         | 'Upcoming changes' | Subject of the HEAD revision (Implies unreleased commits).                                                                                   |
-| nextTagDate         |  'Undetermined'    |Date at head subject (Implies date of next release).                                                                                          |
-| noChangesMessage    | 'No changes.'      |Message to show when there are no commit subjects to list for a tag.                                                                          |
-| addHashes           | true               | True includes commit hashes to the listed subjects.                                                                                          |
-| includeMergeCommits | false              | True includes merge commits in the subject lists.                                                                                            |
-| tagOrderBy          | 'creatordate'      | Specify on which field the fetched tags have to be ordered.<br>See [Git manual](https://git-scm.com/docs/git-for-each-ref) for valid values. |
-| tagOrderDesc        | true               | True to sort the tags in descending order.                                                                                                   |
-| commitOrder         | 'ASC'              |Set to 'ASC' or 'DESC' to sort the subjects in resp. ascending/descending order.                                                              |
+To define the range of tags to be included into the changelog, two methods are
+available: [GitChangelog::setFromTag($tag)](https://github.com/DigiLive/gitChangelog/wiki/4-Public-Methods#setfromtagtag--null-void)
+and [GitChangelog::setToTag($tag)](https://github.com/DigiLive/gitChangelog/wiki/4-Public-Methods#settotagtag--null-void)
+.
 
-## Tags
+Both of them expect the same arguments: A tag name that must exist in the
+repository!
+When omitting the argument or setting it to `null`, the "from Tag" is considered
+to be the oldest tag. The "to Tag" is considered to be the HEAD revision.
 
-To define which range of tags to include in the changelog, two methods are available:
-`setFromTag($tag)` and `setToTag($tag)`.
+Although the HEAD revision isn't really tagged, it represents upcoming changes
+to be listed in your changelog.
 
-Both of them expect the same arguments: A tag name that must exist in the repository!
-When omitting the argument, the "from Tag" is considered to be the oldest tag. The "to Tag" is considered to be the 
-HEAD revision.
+### Label Filtering
 
-Although HEAD isn't really a tag, it represents the HEAD revision of the repository.
-A use case for this, is to list upcoming changes in your changelog.
-
-## Labels
-
-Labels are considered to be the first word of a commits subject.
+Labels are considered to be the first word of a commit title.
 
 E.g. `commit 7d5e45a: Fix issue #54` where the word Fix represents a label.
 
-If defining labels for the generator, all commits which don't contain any of these labels, are filtered out of the 
-result.
+If you set labels, all commits which don't contain any of these labels, are
+filtered out of the result.
 
-### Setting labels
+#### Setting labels
 
-Labels can be set by invoking the `setLAbels(...$labels)` method.
-This method will override all labels which where set before with the labels which are passed as arguments to this 
-method. Each argument you pass represents a label to be set.
+Labels can be set by invoking
+method [GitChangeLog::setLabels(...$labels)](https://github.com/DigiLive/gitChangelog/wiki/4-Public-Methods#setlabelslabels-void)
+.
 
-E.g. `setLabels('Fix', 'Add')` makes the generator only list commits which subject starts with those words.
+This method will override all labels which where set before. Each argument you
+pass represents a label to be set.
 
-You can do the same by passing an array of labels as an argument if you use the splat operator.
+E.g. `$changelog->setLabels('Fix', 'Add')` makes the generator only list commits
+which title starts with those words.
 
-E.g. `setLabels(...['Fix', 'Add'])`
+You can do the same by passing an array of labels as an argument if you use the
+splat operator.
+
+E.g. `$changelog->setLabels(...['Fix', 'Add'])`
 
 ### Adding labels
 
-If you've set a bunch of labels before, and you want to add one or more labels, you can invoke method
-`addLabel(...$labels)`. Each argument you pass represents a label to be added. You can do the same by passing an array 
-of labels as an argument if you use the splat operator.
+If you've set a bunch of labels before, and you want to add one or more labels,
+you can invoke
+method [GitChangeLog::addLabel(...$labels)](https://github.com/DigiLive/gitChangelog/wiki/4-Public-Methods##addlabellabels-void)
+. Each argument you pass represents a label to be added. You can do the same by
+passing an array of labels as an argument if you use the splat operator.
 
 ### Removing labels
 
-If you've set a bunch of labels before, and you want to remove one or more of these labels, you can invoke method
-`removeLabel(...$labels)`. Each argument you pass represents a label to be removed. You can do the same by passing an
-array of labels as an argument if you use the splat operator.
+If you've set a bunch of labels before, and you want to remove one or more of
+these labels, you can invoke
+method [GitChangeLog::removeLabel(...$labels)](https://github.com/DigiLive/gitChangelog/wiki/4-Public-Methods##removelabellabels-void)
+. Each argument you pass represents a label to be removed. You can do the same
+by passing an array of labels as an argument if you use the splat operator.
+
+## Renderer Options
+
+The library includes several renderers to generate a changelog. These renderers
+introduce their own options for customizing their output.
+
+### Markdown Renderer
+
+| Name        | Default Value        | Description                                                                                                                                                                                                       |
+| :---------- | :------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| formatTag   | '## {tag} ({date})'  | Format of tag strings.<br>{tag} is replaced by the tags found in the git log.<br>{date} is replaced by the corresponding tag date.                                                                                |
+| formatTitle | '* {title} {hashes}' | Format of titles.<br>>{title} is replaced by commit titles.<br>{hashes} is replaced by the formatted commit hashes.                                                                                               |
+| commitUrl   | null                 | Url to commit view of the remote repository.<br>If set, hashes of commit titles are converted into links which refer to the corresponding commit at the remote.<br>{hash} is replaced by the commits hash id.     |
+| issueUrl    | null                 | Url to Issue tracker of the repository.<br>If set, issue references in commit titles are converted into links which refers to the corresponding issue at the tracker.<br>{issue} is replaced by the issue number. |
+
+### Html Renderer
+
+| Name      | Default Value | Description                                                                                                                                                                                                       |
+| :-------- | :------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| commitUrl | null          | Url to commit view of the remote repository.<br>If set, hashes of commit titles are converted into links which refer to the corresponding commit at the remote.<br>{hash} is replaced by the commits hash id.     |
+| issueUrl  | null          | Url to Issue tracker of the repository.<br>If set, issue references in commit titles are converted into links which refers to the corresponding issue at the tracker.<br>{issue} is replaced by the issue number. |
