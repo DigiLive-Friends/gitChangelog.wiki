@@ -4,23 +4,21 @@ The library contains the following public methods.
 
 ### `__construct($repoPath = null)`
 
-Invoked automatically when instantiating. It will pre-fetch all tags of the
-repository. Specifying the location of the ".git" directory turns off the
-repository discovery.
+Invoked automatically when instantiating.  
+It will pre-fetch all tags of the repository.  
+Specifying the location of the ".git" directory turns off the repository discovery.
 
-### addLabel(...$labels)
+### `addLabel(...$labels)`
 
-If you've set a bunch of labels before, and you want to add one or more labels,
-you can invoke method `GitChangeLog::addLabel(...$labels)`.
+If you've set a bunch of labels before, and you want to add one or more labels, you can invoke method
+`GitChangeLog::addLabel(...$labels)`.
 
-Each argument you pass represents a label to be added.\
-You can do the same by passing an array of labels as an argument if you use the
-splat operator.
+Each argument you pass represents a label to be added.  
+You can do the same by passing an array of labels as an argument if you use the splat operator.
 
-### fetchCommitData($force = false): array
+### `fetchCommitData($force = false): array`
 
-Invoke this method to fetch the repository's commit data.
-
+Invoke this method to fetch the repository's commit data.  
 The method returns an array containing the fetched data as follows:
 
 ```php
@@ -33,104 +31,90 @@ The method returns an array containing the fetched data as follows:
 ]
 ```
 
-The first call to this method will fetch the data from the repository and cache
-it.\
-Subsequent calls will not overwrite the cached data unless the parameter is set
-to `true`.
+The first call to this method will fetch the data from the repository and cache it.  
+Later calls will not overwrite the cached data unless the parameter is set to `true`.
 
-### fetchTags($force = false): array
+### `fetchTags($force = false): array`
 
-Invoke this method to fetch all tags from the git repository.
+Invoke this method to fetch all tags from the git repository.  
+The method returns an array containing the repository's tags where value `null` represents the HEAD revision of the
+repository.
 
-The method returns an array containing the repository's tags where value `null`
-represents the HEAD revision of the repository.
+The fist call to this method will fetch the data from the repository and cache it.  
+Later calls will not overwrite the cached data unless the parameter is set to `true`.
 
-The fist call to this method will fetch the data from the repository and cache
-it.\
-Subsequent calls will not overwrite the cached data unless the parameter is
-set to `true`.
-
-### get(bool $append): string
+### `get(bool $append): string`
 
 Get the content of the generated changelog.
 
-If the parameter is set to `true`, the changelog is appended by the content of
-property `GitChangelog::$baseContent`.
+If the parameter is set to `true`, the changelog is appended by the content of property `GitChangelog::$baseContent`.
 
-### removeLabel(string ...$labels): void
+### `removeLabel(string ...$labels): void`
 
-Remove a label from the filter.
+Remove a label from the filter.  
+Declare a value as a parameter for each label you want to remove.
 
-Declare a value as parameter for each label you want to remove.\
-You can also pass an array of labels, using the splat operator.
-
+You can also pass an array of labels using the splat operator.  
 E.g. `('label1', 'label2')` or `(...['label1', 'label2'])`
 
-### save(string $filePath): void
+### `save(string $filePath): void`
 
 Save the generated changelog to a file.
 
-When property `GitChangelog::$baseContent` is set, the content of the saved file
-consists of the generated changelog, appended by the base content.
+When property `GitChangelog::$baseContent` is set, the content of the saved file consists of the generated changelog,
+appended by the base content.
 
-### setBaseContent(string $content): void
+### `setBaseContent(string $content): void`
 
 Set base content for the generated changelog.
 
-If the argument resolves to a valid filepath, the contents of this file is used
-as base content. Otherwise, the argument's value is considered to be the base
-content.
+If the argument resolves to a valid filepath, the content of this file is used as base content.  
+Otherwise, the argument's value is considered to be the base content.
 
-### setFromTag($tag = null): void
+### `setFromTag($tag = null): void`
 
-Set the oldest git tag to include in the changelog.
+Set the oldest git tag to include in the changelog.  
+Omit or set to null to include the oldest tag in the changelog.
 
-Omit or set to null to include the oldest tag into the changelog.
+**Note: After setting a tag, you should re-fetch the tags from the repository: `GitChangelog::fetchTags(true)`**
 
-**Note: After setting a tag, you should re-fetch the tags from the repository:
-`GitChangelog::fetchTags(true)`**
-
-### setLabels(...$labels): void
+### `setLabels(...$labels): void`
 
 Set filter labels.
 
-This method clears the existing labels and adds the parameter values as the new
-labels.\
-Declare a value as parameter for each label you want to set.\
-You can also pass an array of labels, using the splat operator.\
+This method clears the existing labels and adds the parameter values as the new labels.
+
+Declare a value as a parameter for each label you want to set.  
+You can also pass an array of labels using the splat operator.  
 E.g. `('label1', 'label2')` or `(...['label1', 'label2'])`
 
-### setOptions($name, $value = null): void
+### `setOptions($name, $value = null): void`
 
-A single option can be set by passing the name and value as arguments for this
-method.
+A single option can be set by passing the name and value as arguments for this method.
 
-Alternatively, multiple options can be set in a single call by passing an array
-as the only argument. The array's key-value pairs represent an option name-value
-pair.
+Alternatively, multiple options can be set in a single call by passing an array as the only argument.
 
+The array's key-value pairs represent an option name-value pair.  
 E.g. `['logHeader' => 'My Changelog', 'noChangesMessage' => 'All the same.']`
 
-**Note: After setting option 'tagOrderBy', you should re-fetch the tags from the
+**Note: After setting option `tagOrderBy`, you should re-fetch the tags from the
 repository: `GitChangelog::fetchTags(true)`**
 
-### setToTag($tag = null): void
+### `setToTag($tag = null): void`
 
 Set the newest git tag to include in the changelog.
 
-Omit the parameter's value or set it to `''` or `null` to include the HEAD
-revision.
+Omit the parameter's value or set it to `''` or `null` to include the HEAD revision.
 
-**Note: After setting a tag, you should re-fetch the tags from the repository:
-`GitChangelog::fetchTags(true)`**
+**Note: After setting a tag, you should re-fetch the tags from the repository: `GitChangelog::fetchTags(true)`**
 
 ## Renderers
 
-### build(): void
+### `build(): void`
 
 Generate the changelog.
 
-### setFormat($type, $format): void
+### `setFormat($type, $format): void`
 
 Set the format of the tags or commit titles in the changelog.
 
@@ -139,17 +123,16 @@ Set the format of the tags or commit titles in the changelog.
 | tag   | '## {tag} ({date})'  | Format of tag strings.<br>{tag} is replaced by the repository tag.<br>{date} is replaced by the corresponding tag date.                     |
 | title | '* {title} {hashes}' | Format of commit titles.<br>{title} is replaced by the repository commit title.<br>{hashes} is replaced by the corresponding commit hashes. |
 
-### setPattern($type, $pattern): void
+### `setPattern($type, $pattern): void`
 
 Set the pattern of an issue or merge request.
 
-If set, commit titles are searched for the defined patterns and convert these
-into links.\
-Patterns are expected to be regular expressions ***without*** delimiters.
+If set, commit titles are searched for the defined pattern and convert it into links.  
+The pattern is expected to be regular expressions ***without*** delimiters.
 
-NOTE: The expression must contain exactly one capturing group which would
-capture the id of an issue or merge-request. This captured id is formatted into
-a link if an url is set for it.
+NOTE:  
+The expression must contain exactly one capturing group which would capture the id of an issue or merge-request.  
+This captured id is formatted into a link if an url is set for it.
 
 | Type         | Default Value | Description                                                           |
 |:-------------|:--------------|:----------------------------------------------------------------------|
@@ -158,12 +141,11 @@ a link if an url is set for it.
 
 To reset the pattern back to its default value, set the value to `null`.
 
-### setUrl($type, $url): void
+### `setUrl($type, $url): void`
 
-Set the urls of the webinterface of the provider's repository.
+Set the urls of the provider's repository webinterface.
 
-If set, hashes and patterns (see above) found in a commit title, are converted
-into links.
+If set, hashes and patterns (see above) found in a commit title, are converted into links.
 
 | Type         | Default Value | Description                                                                                                                                                                                                                                                                 |
 |:-------------|:--------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
